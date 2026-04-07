@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-content">
+            <a href="{{ url_for('login') }}" class="navbar-logo">HMS</a>
+        </div>
+    </div>
+
+    <div class="home-container">
+        <div class="home-header">
+            <h1>Hospital Management System</h1>
+            <p>Simple, clear management for patient intake and doctor workflows</p>
+        </div>
+
+        <div class="login-options">
+            <div class="login-column">
+                <div class="login-card">
+                    <h2>Receptionist</h2>
+                    <p class="login-description">Manage patients and schedule appointments</p>
+
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }}">{{ message }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <form method="POST" action="{{ url_for('login') }}">
+                        <input type="hidden" name="role" value="receptionist">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" name="username" required placeholder="Anna Carter">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" name="password" required placeholder="••••••••">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Hospital</label>
+                            <select name="hospital" required>
+                                <option value="">Choose hospital</option>
+                                {% for hospital in hospitals %}
+                                    <option value="{{ hospital }}">{{ hospital }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Login</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="login-column">
+                <div class="login-card">
+                    <h2>Doctor</h2>
+                    <p class="login-description">View patients and write prescriptions</p>
+
+                    <form method="POST" action="{{ url_for('login') }}">
+                        <input type="hidden" name="role" value="doctor">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" name="username" required placeholder="Sarah Malik">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" name="password" required placeholder="••••••••">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Hospital</label>
+                            <select name="hospital" required>
+                                <option value="">Choose hospital</option>
+                                {% for hospital in hospitals %}
+                                    <option value="{{ hospital }}">{{ hospital }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Login</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="login-column">
+                <div class="login-card">
+                    <h2>Patient</h2>
+                    <p class="login-description">Sign up or login to view your appointments and prescriptions</p>
+
+                    <div class="toggle-buttons" style="display:flex; gap:8px; margin-bottom:16px;">
+                        <button type="button" class="btn btn-secondary" id="patientLoginToggle" onclick="showPatientForm('login')">Login</button>
+                        <button type="button" class="btn btn-secondary" id="patientSignupToggle" onclick="showPatientForm('signup')">Signup</button>
+                    </div>
+
+                    <form id="patientLoginForm" method="POST" action="{{ url_for('login') }}">
+                        <input type="hidden" name="role" value="patient">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" name="username" required placeholder="your username">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" name="password" required placeholder="••••••••">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Login</button>
+                    </form>
+
+                    <form id="patientSignupForm" method="POST" action="{{ url_for('patient_signup') }}" style="display:none; margin-top: 16px;">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" name="name" required placeholder="John Smith">
+                        </div>
+                        <div class="form-group">
+                            <label>Hospital</label>
+                            <select name="hospital" required>
+                                <option value="">Choose hospital</option>
+                                {% for hospital in hospitals %}
+                                    <option value="{{ hospital }}">{{ hospital }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="number" name="age" min="0" max="120" required placeholder="Patient age">
+                        </div>
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <select name="gender" required>
+                                <option value="">Select gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Problem (optional)</label>
+                            <textarea name="problem" rows="2" placeholder="Symptoms or reason for visit"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" name="username" required placeholder="Choose a username">
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" name="password" required placeholder="••••••••">
+                        </div>
+                        <div class="form-group">
+                            <label>Confirm Password</label>
+                            <input type="password" name="confirm_password" required placeholder="••••••••">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Signup</button>
+                    </form>
+
+                    <p style="margin-top: 12px; font-size: 12px; color: #95a3af; text-align: center;">
+                        ✅ If you were already admitted, signup will link your record automatically using your name and hospital.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="system-info">
+            <div class="info-section">
+                <h3>Four Hospitals</h3>
+                <ul>
+                    {% for hospital in hospitals %}
+                        <li>{{ hospital }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="info-section">
+                <h3>All Specialties</h3>
+                <p>Cardiology, Neurology, Orthopedics, Pediatrics, General Practice, Dermatology, Pulmonology, Endocrinology, Gastroenterology, Urology, ENT, and Ophthalmology.</p>
+            </div>
+        </div>
+    </div>
+    <script>
+        function showPatientForm(mode) {
+            const loginForm = document.getElementById('patientLoginForm');
+            const signupForm = document.getElementById('patientSignupForm');
+            const loginToggle = document.getElementById('patientLoginToggle');
+            const signupToggle = document.getElementById('patientSignupToggle');
+
+            if (mode === 'signup') {
+                loginForm.style.display = 'none';
+                signupForm.style.display = 'block';
+                loginToggle.classList.remove('active');
+                signupToggle.classList.add('active');
+            } else {
+                loginForm.style.display = 'block';
+                signupForm.style.display = 'none';
+                loginToggle.classList.add('active');
+                signupToggle.classList.remove('active');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            showPatientForm('login');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard - Hospital Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .prescription-details {
+            background-color: #f8f9fa;
+            border-left: 4px solid #3b82f6;
+            padding: 12px;
+            margin-top: 8px;
+            border-radius: 4px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .prescription-title {
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 6px;
+        }
+        .prescription-section {
+            margin-bottom: 10px;
+        }
+        .prescription-label {
+            font-weight: 600;
+            color: #475569;
+            display: inline-block;
+            width: 120px;
+        }
+        .no-prescription {
+            color: #f59e0b;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Your Medical Records</h1>
+            <div class="header-right">
+                <p>🏥 <strong>{{ hospital }}</strong> | 👤 <strong>{{ patient.name }}</strong></p>
+                <a href="{{ url_for('login') }}" class="btn btn-secondary">Home</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-danger">Logout</a>
+            </div>
+        </div>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <!-- Patient Information Section -->
+        <div class="patient-summary">
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <strong>👤 Full Name:</strong> {{ patient.name }}
+                </div>
+                <div class="summary-item">
+                    <strong>📅 Age:</strong> {{ patient.age }} years
+                </div>
+                <div class="summary-item">
+                    <strong>⚧ Gender:</strong> {{ patient.gender }}
+                </div>
+                <div class="summary-item">
+                    <strong>🏥 Hospital:</strong> {{ hospital }}
+                </div>
+                <div class="summary-item">
+                    <strong>🏥 Chief Complaint:</strong> {{ patient.problem }}
+                </div>
+                <div class="summary-item">
+                    <strong>📝 Admitted On:</strong> {{ patient.admitted_datetime.strftime('%Y-%m-%d %H:%M') }}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Appointments and Prescriptions Section -->
+        <h2 style="margin: 30px 0 20px 0; color: #1e293b; font-size: 24px; font-weight: 700;">Your Appointments & Treatments</h2>
+        
+        {% if appointments %}
+            <div class="patient-list">
+                {% for apt in appointments %}
+                    <div class="patient-card">
+                        <div class="patient-info">
+                            <div class="patient-header">
+                                <h3>Dr. {{ apt.doctor_name }}</h3>
+                                {% if apt.has_prescription %}
+                                    <span class="badge badge-done">Treated</span>
+                                {% else %}
+                                    <span class="badge">Pending</span>
+                                {% endif %}
+                            </div>
+                            <p><strong>📚 Specialization:</strong> {{ apt.doctor_specialization }}</p>
+                            <p><strong>🕒 Appointment Time:</strong> {{ apt.appointment_time }}</p>
+                            <p><strong>📊 Status:</strong> 
+                                <span class="status-{{ apt.status }}">
+                                    {% if apt.status == 'admitted' %}
+                                        Admitted
+                                    {% elif apt.status == 'treated' %}
+                                        Treated
+                                    {% else %}
+                                        {{ apt.status | title }}
+                                    {% endif %}
+                                </span>
+                            </p>
+                            
+                            <!-- Prescription Details -->
+                            {% if apt.has_prescription %}
+                                <div class="prescription-details">
+                                    <div class="prescription-title">📋 Prescription Details</div>
+                                    
+                                    <div class="prescription-section">
+                                        <span class="prescription-label">Diagnosis:</span>
+                                        <span>{{ apt.diagnosis }}</span>
+                                    </div>
+                                    
+                                    <div class="prescription-section">
+                                        <span class="prescription-label">Medicines:</span>
+                                        <div style="margin-left: 120px; white-space: pre-wrap;">{{ apt.medicines }}</div>
+                                    </div>
+                                    
+                                    {% if apt.notes %}
+                                        <div class="prescription-section">
+                                            <span class="prescription-label">Notes:</span>
+                                            <span>{{ apt.notes }}</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <div class="prescription-details">
+                                    <span class="no-prescription">⏳ Prescription not yet issued by the doctor</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-state">No appointments yet.</p>
+        {% endif %}
+    </div>
+</body>
+</html>
